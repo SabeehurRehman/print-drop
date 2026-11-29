@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrintDrop: Free QR Code Printing Software for Print Shops</title>
+  <meta name="description" content="Customers scan a QR code, upload files from their phone and you print with one click. No WhatsApp or email. Free, open-source print shop software for Windows.">
+  <meta name="keywords" content="QR code printing, print shop software, self-service printing, upload to print, photocopy shop software, cyber cafe printing, print from phone, print queue, free print server Windows, WhatsApp printing alternative">
+  <meta name="author" content="Sabeeh ur Rehman">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://sabeehurrehman.github.io/print-drop/">
+  <meta name="theme-color" content="#0f6e5a">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PrintDrop">
+  <meta property="og:title" content="PrintDrop: QR code printing for print shops (free & open source)">
+  <meta property="og:description" content="Customers scan, upload and get a pickup code. You check, take payment and click Print. No WhatsApp, no email, no downloading.">
+  <meta property="og:url" content="https://sabeehurrehman.github.io/print-drop/">
+  <meta property="og:image" content="https://sabeehurrehman.github.io/print-drop/screenshots/counter-screen.jpg">
+  <meta property="og:image:alt" content="PrintDrop counter screen showing the print queue">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PrintDrop: QR code printing for print shops">
+  <meta name="twitter:description" content="Free, open-source self-service printing. Customers scan a QR code and upload; you print with one click.">
+  <meta name="twitter:image" content="https://sabeehurrehman.github.io/print-drop/screenshots/counter-screen.jpg">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f6e5a'/><path d='M9 12V6h14v6M9 22H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M10 18h12v8H10z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PrintDrop",
+    "description": "Free, open-source QR code printing system for print shops. Customers scan a QR code, upload files from their phone, and the shop prints them from a counter screen.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "url": "https://sabeehurrehman.github.io/print-drop/",
+    "downloadUrl": "https://github.com/SabeehurRehman/print-drop/archive/refs/heads/main.zip",
+    "softwareHelp": "https://github.com/SabeehurRehman/print-drop/blob/main/docs/guide.md",
+    "license": "https://opensource.org/licenses/MIT",
+    "screenshot": "https://sabeehurrehman.github.io/print-drop/screenshots/counter-screen.jpg",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Sabeeh ur Rehman", "url": "https://github.com/SabeehurRehman" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "Do customers need to install an app?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Customers scan the QR code and the upload page opens in their phone's normal browser, on Android or iPhone." } },
+      { "@type": "Question", "name": "Does PrintDrop need the internet?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Only once, to install it. After that it runs on your shop Wi-Fi, and customer files never leave the shop." } },
+      { "@type": "Question", "name": "Can strangers send print jobs?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Only devices on your shop Wi-Fi can reach the upload page, and nothing prints until you approve it on the PIN-protected counter screen." } },
+      { "@type": "Question", "name": "Which printers and files are supported?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Any printer installed on the PC. Customers can send PDF, JPG, PNG, Word, Excel and PowerPoint files." } },
+      { "@type": "Question", "name": "Is PrintDrop free?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. PrintDrop is open source under the MIT license, including for commercial use." } }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f4f3ef; --card: #ffffff; --ink: #1c1c1a; --muted: #5f5e58; --line: #e3e1da;
+      --brand: #0f6e5a; --brand-soft: #e3f1ec; --code: #efede6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #151614; --card: #1e1f1c; --ink: #ecebe6; --muted: #a9a79f; --line: #33342f;
+        --brand: #3fb495; --brand-soft: #1d2e28; --code: #2a2b27;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { color: var(--brand); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
+    nav .logo { font-weight: 800; font-size: 20px; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    nav .links { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav .links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 40px 0 56px; }
+    h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 18px; }
+    .lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 14px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+    .btn.primary { background: var(--brand); color: #fff; }
+    .btn.ghost { border: 1.5px solid var(--line); color: var(--ink); background: var(--card); }
+    .tags { color: var(--muted); font-size: 14px; margin-top: 18px; }
+    .phones { display: flex; gap: 14px; justify-content: center; }
+    .phones img { width: 48%; max-width: 230px; border-radius: 22px; border: 6px solid #1c1c1a; box-shadow: 0 20px 40px -20px rgba(0,0,0,.35); }
+    .phones img:last-child { margin-top: 48px; }
+    section { padding: 56px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: 32px; letter-spacing: -0.01em; margin: 0 0 10px; }
+    .sec-lead { color: var(--muted); margin: 0 0 32px; max-width: 40em; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: s; list-style: none; padding: 0; margin: 0; }
+    .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; counter-increment: s; }
+    .steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 800; margin-bottom: 10px; }
+    .steps strong { display: block; margin-bottom: 4px; }
+    .steps span { color: var(--muted); font-size: 15px; }
+    .shot { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .feat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    .feat h3 { margin: 0 0 6px; font-size: 18px; }
+    .feat p { margin: 0; color: var(--muted); font-size: 15px; }
+    .compare { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+    .compare th, .compare td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .compare th { background: var(--brand-soft); }
+    .compare tr:last-child td { border-bottom: 0; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+    ol.install { padding-left: 22px; margin: 0; }
+    ol.install li { margin-bottom: 10px; }
+    code { background: var(--code); padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
+    summary { font-weight: 700; cursor: pointer; }
+    details p { margin: 10px 0 0; color: var(--muted); }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+    .table-scroll { overflow-x: auto; }
+    @media (max-width: 860px) {
+      .hero, .split { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .steps, .grid { grid-template-columns: 1fr; }
+      nav .links { display: none; }
+      .phones img:last-child { margin-top: 28px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="./"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f6e5a"/><path d="M9 12V6h14v6M9 22H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M10 18h12v8H10z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PrintDrop</a>
+    <div class="links">
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/SabeehurRehman/print-drop">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>QR code printing for your print shop. No WhatsApp needed.</h1>
+      <p class="lead">Customers scan a QR code, upload their files from their phone and get a pickup code. You check the job, take payment and click <strong>Print</strong>. Free and open source.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/SabeehurRehman/print-drop/archive/refs/heads/main.zip">Download free</a>
+        <a class="btn ghost" href="https://github.com/SabeehurRehman/print-drop/blob/main/docs/guide.md">Read the setup guide</a>
+      </div>
+      <p class="tags">Windows · macOS · Linux · Works offline on shop Wi-Fi · MIT license</p>
+    </div>
+    <div class="phones">
+      <img src="screenshots/customer-upload.jpg" alt="Upload page on a customer's phone: choose files, copies, colour and sides" width="372" height="806">
+      <img src="screenshots/pickup-code.jpg" alt="Pickup code and live print status on the customer's phone" width="372" height="806">
+    </div>
+  </header>
+
+  <section id="how-it-works">
+    <h2>How QR code printing works</h2>
+    <p class="sec-lead">PrintDrop runs on the PC next to your printer. Phones on your shop Wi-Fi send files straight to it. Nothing goes through the internet, WhatsApp or email.</p>
+    <ol class="steps">
+      <li><strong>Scan</strong><span>The customer scans the QR poster on your counter.</span></li>
+      <li><strong>Upload</strong><span>They pick files and choose copies, colour, sides and pages.</span></li>
+      <li><strong>Pickup code</strong><span>They get a 4-letter code. Your screen beeps.</span></li>
+      <li><strong>Print</strong><span>You preview, take payment and click Print.</span></li>
+      <li><strong>Auto-delete</strong><span>Files are erased automatically after printing.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Your counter screen</h2>
+    <p class="sec-lead">A live print queue in your browser. Preview files, change settings, then print, cancel or reprint with one click.</p>
+    <img class="shot" src="screenshots/counter-screen.jpg" alt="PrintDrop counter screen with waiting print jobs, pickup codes, print settings and Print buttons" width="800" height="500" loading="lazy">
+  </section>
+
+  <section id="features">
+    <h2>Everything a print counter needs</h2>
+    <p class="sec-lead">Built for photocopy shops, print shops, cyber cafés, stationery stores and school or office print counters.</p>
+    <div class="grid">
+      <div class="feat"><h3>No app to install</h3><p>Works in any phone browser on Android or iPhone. Customers just scan and upload.</p></div>
+      <div class="feat"><h3>Approve before printing</h3><p>Nothing prints until you click Print. That means no spam and no unpaid prints.</p></div>
+      <div class="feat"><h3>Full print settings</h3><p>Copies, colour or B&amp;W, single or double-sided, and page ranges like 1-3,5.</p></div>
+      <div class="feat"><h3>PDF, photos and Office files</h3><p>PDF, JPG, PNG, Word, Excel and PowerPoint. Silent printing with SumatraPDF.</p></div>
+      <div class="feat"><h3>Private by design</h3><p>Files stay in the shop and are auto-deleted. The counter is PIN-protected.</p></div>
+      <div class="feat"><h3>Wi-Fi + upload QR poster</h3><p>A printable poster: one QR code joins your Wi-Fi, the other opens the upload page.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why not WhatsApp or email?</h2>
+    <p class="sec-lead">Most shops still receive files on WhatsApp. Here's the difference.</p>
+    <div class="table-scroll">
+    <table class="compare">
+      <tr><th></th><th>WhatsApp / email</th><th>PrintDrop</th></tr>
+      <tr><td><strong>Steps for you</strong></td><td>Open chat, download, open file, print dialog</td><td>One click on Print</td></tr>
+      <tr><td><strong>Your phone number</strong></td><td>Shared with every customer</td><td>Never shared</td></tr>
+      <tr><td><strong>Customer documents</strong></td><td>Stay in your chats forever</td><td>Deleted automatically</td></tr>
+      <tr><td><strong>Print settings</strong></td><td>Explained by voice note</td><td>Chosen by the customer on the form</td></tr>
+      <tr><td><strong>Who's next</strong></td><td>Scroll through chats</td><td>Ordered queue with pickup codes</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="split">
+      <div>
+        <h2>Install in 15 minutes</h2>
+        <p class="sec-lead">On the Windows PC connected to your printer:</p>
+        <ol class="install">
+          <li>Install <a href="https://www.python.org/downloads/">Python 3</a> and tick "Add python.exe to PATH".</li>
+          <li>Install <a href="https://www.sumatrapdfreader.org/download-free-pdf-viewer">SumatraPDF</a> (free).</li>
+          <li><a href="https://github.com/SabeehurRehman/print-drop/archive/refs/heads/main.zip">Download PrintDrop</a> and unzip it.</li>
+          <li>Set your shop name, PIN and Wi-Fi in <code>config.ini</code>.</li>
+          <li>Run <code>allow-firewall.bat</code> as administrator.</li>
+          <li>Double-click <code>start.bat</code>, then print the QR poster.</li>
+        </ol>
+        <p><a href="https://github.com/SabeehurRehman/print-drop/blob/main/docs/guide.md">Full step-by-step guide →</a></p>
+      </div>
+      <img class="shot" src="screenshots/qr-poster.jpg" alt="Printable QR poster with a Wi-Fi QR code and an upload QR code" width="800" height="729" loading="lazy">
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently asked questions</h2>
+    <details><summary>Do customers need to install an app?</summary><p>No. They scan the QR code and the upload page opens in their phone's normal browser, on Android or iPhone.</p></details>
+    <details><summary>Does PrintDrop need the internet?</summary><p>Only once, to install it. After that it runs on your shop Wi-Fi, and customer files never leave the shop.</p></details>
+    <details><summary>Can strangers send print jobs?</summary><p>Only devices on your shop Wi-Fi can reach the upload page, and nothing prints until you approve it on the PIN-protected counter screen.</p></details>
+    <details><summary>Which printers and files are supported?</summary><p>Any printer installed on the PC (HP, Canon, Epson, Brother and others). Customers can send PDF, JPG, PNG, Word, Excel and PowerPoint files.</p></details>
+    <details><summary>Is PrintDrop free?</summary><p>Yes. PrintDrop is open source under the MIT license, including for commercial use.</p></details>
+  </section>
+</div>
+<footer>
+  <div class="wrap">
+    PrintDrop is open source (MIT) ·
+    <a href="https://github.com/SabeehurRehman/print-drop">Source code on GitHub</a> ·
+    <a href="https://github.com/SabeehurRehman/print-drop/issues">Report an issue</a>
+  </div>
+</footer>
+</body>
+</html>

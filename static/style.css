@@ -85,7 +85,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); out
 .job-files li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
 .job-files a { overflow-wrap: anywhere; }
 .job-note { background: #faf9f6; border-radius: 8px; padding: 8px 10px; font-size: 14px; }
-.job-opts { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; }
+.job-opts { display: grid; grid-template-columns: 62px 92px 1fr; gap: 8px; }
 .job-opts input, .job-opts select { padding: 8px; font-size: 14px; }
 .job-opts .pages { grid-column: 1 / -1; }
 .job-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -97,7 +97,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); out
 .small { font-size: 13px; }
 
 @media (max-width: 420px) {
-  .row { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; gap: 0; }
   .code { font-size: 52px; }
   .jobs { grid-template-columns: 1fr; }
 }

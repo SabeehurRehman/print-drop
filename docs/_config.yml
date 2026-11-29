@@ -1,0 +1,8 @@
+title: PrintDrop
+description: Free, open-source QR code printing software for print shops. Customers scan, upload and you print with one click.
+url: https://sabeehurrehman.github.io
+baseurl: /print-drop
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
