@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Counter login - {{ shop_name }}{% endblock %}
+{% block body %}
+<main class="wrap" style="max-width:380px">
+  <h1>Counter</h1>
+  <p class="sub">Enter the shop PIN from config.ini.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form class="card" method="post">
+    <label for="pin">PIN</label>
+    <input type="password" id="pin" name="pin" inputmode="numeric" autofocus required>
+    <button class="btn primary big" type="submit">Open counter</button>
+  </form>
+</main>
+{% endblock %}

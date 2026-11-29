@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Counter - {{ shop_name }}{% endblock %}
+{% block body %}
+<main class="wrap wide">
+  <header class="top">
+    <div>
+      <h1>Print queue</h1>
+      <div class="job-meta">Customers upload at <strong>{{ upload_url }}</strong></div>
+    </div>
+    <div class="toolbar">
+      <select id="printer" title="Printer"><option value="">Loading printers...</option></select>
+      <button class="btn" id="sound">Turn on sound</button>
+      <a class="btn" href="{{ url_for('poster') }}">QR poster</a>
+      <a class="btn" href="{{ url_for('counter_logout') }}">Log out</a>
+    </div>
+  </header>
+
+  {% if dry_run %}<div class="banner"><strong>Test mode:</strong> nothing will really print. Set <code>dry_run = no</code> in config.ini when you're ready.</div>{% endif %}
+  {% if default_pin %}<div class="banner">You're still using the default PIN <strong>1234</strong>. Change <code>counter_pin</code> in config.ini.</div>{% endif %}
+  <div class="banner" id="sumatra-warn" hidden>SumatraPDF was not found, so colour, sides and page choices can't be applied to PDFs. See README step 2.</div>
+
+  <div class="section-title">Waiting <span id="count-wait"></span></div>
+  <div class="jobs" id="waiting"></div>
+
+  <div class="section-title">Done today</div>
+  <div class="jobs" id="done"></div>
+</main>
+
+<template id="tpl">
+  <div class="job">
+    <div class="job-head">
+      <div>
+        <div class="job-code"></div>
+        <div class="job-who"></div>
+        <div class="job-meta"></div>
+      </div>
+      <span class="chip"></span>
+    </div>
+    <ul class="job-files"></ul>
+    <div class="job-note" hidden></div>
+    <div class="job-opts">
+      <input type="number" min="1" max="{{ max_copies }}" class="o-copies" title="Copies">
+      <select class="o-color"><option value="0">B&amp;W</option><option value="1">Colour</option></select>
+      <select class="o-sides">{% for k, v in sides.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <input type="text" class="o-pages pages" placeholder="Pages: all (or e.g. 1-3,5)">
+    </div>
+    <div class="job-msg"></div>
+    <div class="job-actions"></div>
+  </div>
+</template>
+
+<script>
+const SIDES = {{ sides|tojson }};
+const $ = (s, el = document) => el.querySelector(s);
+const cards = new Map();   // job id -> {el, sig}
+let known = null;          // ids seen so far (null until first load)
+let soundOn = false;
+let audioCtx = null;
+
+function ago(t, now) {
+  const s = Math.max(0, Math.round(now - t));
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  return Math.floor(s / 3600) + ' h ago';
+}
+function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+function beep() {
+  if (!soundOn || !audioCtx) return;
+  [0, 0.18].forEach(d => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime + d);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d + 0.15);
+    o.start(audioCtx.currentTime + d); o.stop(audioCtx.currentTime + d + 0.16);
+  });
+}
+
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  if (r.status === 401) { location.href = '/counter/login'; return; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) alert(j.error || 'Something went wrong');
+  refresh();
+  return r.ok;
+}
+
+function button(label, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + cls; b.textContent = label;
+  b.onclick = async () => { b.disabled = true; if ((await fn()) === false) b.disabled = false; };
+  return b;
+}
+
+function render(job, now, isNew) {
+  const el = $('#tpl').content.firstElementChild.cloneNode(true);
+  if (isNew) el.classList.add('new');
+  $('.job-code', el).textContent = job.code;
+  $('.job-who', el).textContent = job.name + (job.phone ? ' · ' + job.phone : '');
+  const pages = job.total_pages ? job.total_pages + ' page' + (job.total_pages === 1 ? '' : 's') : 'pages unknown';
+  $('.job-meta', el).textContent = ago(job.created, now) + ' · ' + job.files.length + ' file' + (job.files.length === 1 ? '' : 's') + ' · ' + pages;
+  const chip = $('.chip', el); chip.textContent = job.status; chip.classList.add(job.status);
+
+  const ul = $('.job-files', el);
+  job.files.forEach(f => {
+    const li = document.createElement('li');
+    const name = job.files_deleted ? document.createElement('span') : document.createElement('a');
+    name.textContent = f.name;
+    if (!job.files_deleted) { name.href = '/counter/file/' + f.id; name.target = '_blank'; }
+    const info = document.createElement('span'); info.className = 'job-meta';
+    info.textContent = (f.pages ? f.pages + ' pg · ' : '') + fmtSize(f.size);
+    li.append(name, info); ul.append(li);
+  });
+  if (job.note) { const n = $('.job-note', el); n.hidden = false; n.textContent = '“' + job.note + '”'; }
+
+  $('.o-copies', el).value = job.copies;
+  $('.o-color', el).value = String(job.color);
+  $('.o-sides', el).value = job.sides;
+  $('.o-pages', el).value = job.pages || '';
+  const opts = () => ({ copies: $('.o-copies', el).value, color: $('.o-color', el).value, sides: $('.o-sides', el).value, pages: $('.o-pages', el).value });
+
+  const msg = $('.job-msg', el);
+  msg.textContent = job.files_deleted ? 'Files deleted' : (job.message || '');
+  if (job.status === 'failed') msg.classList.add('bad');
+
+  const acts = $('.job-actions', el);
+  const id = job.id;
+  if (job.files_deleted) {
+    $('.job-opts', el).hidden = true;
+  } else if (job.status === 'pending') {
+    const sheets = job.total_pages && !job.pages ?' (' + job.total_pages * job.copies + ' pg)' : '';
+    acts.append(
+      button('Print' + sheets, 'primary', () => post(`/api/jobs/${id}/print`, opts())),
+      button('Cancel', 'danger', () => confirm('Cancel job ' + job.code + '?') ? post(`/api/jobs/${id}/reject`) : false));
+  } else if (job.status === 'printing') {
+    $('.job-opts', el).hidden = true;
+  } else {
+    acts.append(
+      button(job.status === 'failed' ? 'Try again' : 'Print again', job.status === 'failed' ? 'primary' : '', () => post(`/api/jobs/${id}/print`, opts())),
+      job.status === 'failed' ? button('Mark done', '', () => post(`/api/jobs/${id}/done`)) : '',
+      button('Delete files', 'danger', () => post(`/api/jobs/${id}/delete`)));
+  }
+  return el;
+}
+
+function editing(el) { return el && el.contains(document.activeElement) && document.activeElement.matches('input,select'); }
+
+async function refresh() {
+  let data;
+  try {
+    const r = await fetch('/api/jobs');
+    if (r.status === 401) { location.href = '/counter/login'; return; }
+    data = await r.json();
+  } catch { return; }
+  const waiting = data.jobs.filter(j => j.status === 'pending' || j.status === 'printing').sort((a, b) => a.id - b.id);
+  const done = data.jobs.filter(j => !waiting.includes(j));
+  const firstLoad = known === null;
+  known = known || new Set();
+  let fresh = 0;
+
+  const place = (list, container) => {
+    const keep = [];
+    list.forEach(job => {
+      const sig = [job.status, job.updated, job.files_deleted, Math.floor((data.now - job.created) / 60)].join('|');
+      const isNew = !firstLoad && !known.has(job.id);
+      if (isNew && job.status === 'pending') fresh++;
+      known.add(job.id);
+      let c = cards.get(job.id);
+      if (!c || (c.sig !== sig && !editing(c.el))) {
+        const el = render(job, data.now, isNew);
+        if (c) c.el.replaceWith(el);
+        c = { el, sig }; cards.set(job.id, c);
+      }
+      keep.push(c.el);
+    });
+    keep.forEach(el => container.append(el));   // append moves existing nodes into order
+    [...container.children].forEach(el => { if (!keep.includes(el)) el.remove(); });
+    if (!list.length) container.innerHTML = '<div class="empty">Nothing here</div>';
+  };
+  [...document.querySelectorAll('.empty')].forEach(e => e.remove());
+  place(waiting, $('#waiting'));
+  place(done, $('#done'));
+
+  const pending = waiting.filter(j => j.status === 'pending').length;
+  $('#count-wait').textContent = pending ? '(' + pending + ')' : '';
+  document.title = (pending ? '(' + pending + ') ' : '') + 'Counter - {{ shop_name }}';
+  if (fresh) beep();
+}
+
+async function loadPrinters() {
+  const r = await fetch('/api/printer');
+  if (!r.ok) return;
+  const d = await r.json();
+  const sel = $('#printer');
+  sel.innerHTML = '';
+  const def = new Option('Default printer', ''); sel.add(def);
+  d.printers.forEach(p => sel.add(new Option(p, p)));
+  if (d.selected && !d.printers.includes(d.selected)) sel.add(new Option(d.selected + ' (not found)', d.selected));
+  sel.value = d.selected;
+  if (d.windows && d.sumatra === false) $('#sumatra-warn').hidden = false;
+}
+$('#printer').onchange = e => post('/api/printer', { printer: e.target.value });
+
+$('#sound').onclick = () => {
+  soundOn = !soundOn;
+  if (soundOn && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  $('#sound').textContent = soundOn ? 'Sound on' : 'Turn on sound';
+  if (soundOn) beep();
+};
+
+loadPrinters();
+refresh();
+setInterval(refresh, 3000);
+</script>
+{% endblock %}

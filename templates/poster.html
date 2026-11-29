@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}QR poster - {{ shop_name }}{% endblock %}
+{% block head %}
+<style>
+  body { background: #fff; }
+  .poster { max-width: 760px; margin: 0 auto; padding: 32px 16px; text-align: center; }
+  .poster h1 { font-size: 42px; margin-bottom: 6px; }
+  .poster .lead { font-size: 20px; color: #444; margin: 0 0 28px; }
+  .steps { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+  .step { flex: 1 1 280px; max-width: 340px; border: 3px solid #1c1c1a; border-radius: 18px; padding: 20px; }
+  .step .num { display: inline-block; width: 40px; height: 40px; line-height: 40px; border-radius: 50%; background: #1c1c1a; color: #fff; font-weight: 800; font-size: 20px; }
+  .step h2 { font-size: 22px; margin: 10px 0; }
+  .step svg { width: 100%; height: auto; max-width: 260px; }
+  .step p { margin: 8px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+  .foot { margin-top: 28px; font-size: 16px; color: #444; }
+  .noprint { margin-bottom: 20px; }
+  @media print { .noprint { display: none; } .poster { padding-top: 0; } }
+</style>
+{% endblock %}
+{% block body %}
+<div class="poster">
+  <div class="noprint">
+    <button class="btn primary" onclick="window.print()">Print this poster</button>
+    <a class="btn" href="{{ url_for('counter') }}">Back to counter</a>
+  </div>
+  <h1>{{ shop_name }}</h1>
+  <p class="lead">Scan &amp; send your files to print. No WhatsApp needed.</p>
+  <div class="steps">
+    {% if wifi_qr %}
+    <div class="step">
+      <span class="num">1</span>
+      <h2>Join our Wi-Fi</h2>
+      {{ wifi_qr }}
+      <p><strong>{{ wifi_name }}</strong>{% if wifi_password %}<br>Password: <strong>{{ wifi_password }}</strong>{% endif %}</p>
+    </div>
+    {% endif %}
+    <div class="step">
+      <span class="num">{{ 2 if wifi_qr else 1 }}</span>
+      <h2>Scan to upload</h2>
+      {{ upload_qr }}
+      <p>{{ url }}</p>
+    </div>
+  </div>
+  <p class="foot">Choose your files &rarr; get a pickup code &rarr; pay at the counter.</p>
+</div>
+{% endblock %}

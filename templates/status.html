@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Your print code {{ job.code }}{% endblock %}
+{% block head %}{% if job.status in ('pending', 'printing') %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="card center">
+    <p class="sub" style="margin:0">Your pickup code</p>
+    <div class="code">{{ job.code }}</div>
+    {% if job.status == 'pending' %}
+      <span class="chip pending">Received - waiting for the shop</span>
+      <p>Show this code at the counter. Your files will be printed after payment.</p>
+    {% elif job.status == 'printing' %}
+      <span class="chip printing">Printing now</span>
+      <p>Your files are on the printer.</p>
+    {% elif job.status == 'printed' %}
+      <span class="chip printed">Printed</span>
+      <p>Collect your prints at the counter.</p>
+    {% elif job.status == 'failed' %}
+      <span class="chip failed">Problem printing</span>
+      <p>Please speak to the counter.</p>
+    {% else %}
+      <span class="chip rejected">Cancelled</span>
+      <p>This job was cancelled by the shop. Please ask at the counter.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>{{ job.name }}</h2>
+    <ul class="filelist">
+      {% for f in job.files %}<li>{{ f.name }}{% if f.pages %} &middot; {{ f.pages }} page{{ 's' if f.pages != 1 }}{% endif %}</li>{% endfor %}
+    </ul>
+    <p class="note">
+      {{ job.copies }} cop{{ 'ies' if job.copies != 1 else 'y' }} &middot;
+      {{ 'Colour' if job.color else 'Black & white' }} &middot; {{ sides[job.sides] }}
+      {% if job.pages %} &middot; pages {{ job.pages }}{% endif %}
+    </p>
+    <p class="note">Your files are deleted from our computer automatically after printing.</p>
+  </div>
+  <p class="center"><a href="{{ url_for('index') }}">Send more files</a></p>
+</main>
+{% endblock %}
